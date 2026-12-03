@@ -12,12 +12,14 @@ const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
 function dateParts(dateStr: string): { month: string; day: string; weekday: string } {
-  const d = new Date(`${dateStr}T00:00:00+09:00`);
-  if (Number.isNaN(d.getTime())) return { month: "", day: dateStr, weekday: "" };
+  // "YYYY-MM-DD" を文字列のまま分解する(タイムゾーン変換で前日にずれるのを防ぐ)
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(dateStr);
+  if (!m) return { month: "", day: dateStr, weekday: "" };
+  const [y, mo, da] = [Number(m[1]), Number(m[2]), Number(m[3])];
   return {
-    month: MONTHS[d.getUTCMonth()] ?? "",
-    day: String(d.getUTCDate()),
-    weekday: WEEKDAYS[new Date(`${dateStr}T12:00:00+09:00`).getDay()] ?? "",
+    month: MONTHS[mo - 1] ?? "",
+    day: String(da),
+    weekday: WEEKDAYS[new Date(Date.UTC(y, mo - 1, da)).getUTCDay()] ?? "",
   };
 }
 
